@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Open Gmail</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; box-sizing: border-box; background: #0C2145; color: #fff; font: 17px/1.4 -apple-system, system-ui, sans-serif; text-align: center; }
+  a { display: inline-block; padding: 14px 28px; border-radius: 14px; background: #EFDD71; color: #0B2148; font-weight: 600; text-decoration: none; }
+  p { margin: 0; max-width: 30ch; color: #ffffffb8; }
+</style>
+</head>
+<body>
+<a id="open" href="googlegmail://">Open in Gmail</a>
+<p id="note">Tap the button if Gmail doesn't open by itself.</p>
+<script>
+  // The part after # never leaves the phone: browsers do not send it to the website.
+  //   #inbox                                  opens the Gmail app
+  //   #t=<thread number>&a=<Gmail address>    opens that one email
+  // Anything else is refused, so this page can open nothing but Gmail.
+  (function () {
+    var hash = location.hash.slice(1), link = document.getElementById("open"), url = "googlegmail://";
+    if (hash && hash !== "inbox") {
+      var p = new URLSearchParams(hash), t = p.get("t") || "", a = p.get("a") || "";
+      if (/^\d{5,20}$/.test(t) && /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}$/.test(a))
+        url = "googlegmail://conversation/?conversationID=thread-f:" + t + "&account=" + a;
+      else document.getElementById("note").textContent = "This link has no valid email in it. The button opens your inbox.";
+    }
+    link.href = url;
+    location.href = url;
+  })();
+</script>
+</body>
+</html>
